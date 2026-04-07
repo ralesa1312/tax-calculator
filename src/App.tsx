@@ -1,121 +1,160 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Calculator, ShoppingCart, BookOpen } from "lucide-react";
 
-function App() {
-  const [count, setCount] = useState(0)
+import { ActivitySelector } from "@/components/ActivitySelector";
+import { RevenueInput } from "@/components/RevenueInput";
+import { TaxOptions } from "@/components/TaxOptions";
+import { TaxSummary } from "@/components/TaxSummary";
+import { PurchaseManager } from "@/components/PurchaseManager";
+import { InfoPanel } from "@/components/InfoPanel";
+import { useTaxCalculator } from "@/hooks/useTaxCalculator";
+import { TVA_THRESHOLDS } from "@/constants/taxRates";
+
+export default function App() {
+  const {
+    ca,
+    activityType,
+    useVersementLiberatoire,
+    hasACRE,
+    purchases,
+    result,
+    setCA,
+    setActivityType,
+    setUseVersementLiberatoire,
+    setHasACRE,
+    addPurchase,
+    removePurchase,
+  } = useTaxCalculator();
+
+  const isSubjectToTVA = ca > TVA_THRESHOLDS[activityType].majore;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <TooltipProvider>
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <header className="border-b bg-card">
+          <div className="max-w-6xl mx-auto px-4 py-5">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary text-primary-foreground">
+                <Calculator className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold">Calculateur Fiscal Auto-Entrepreneur</h1>
+                <p className="text-sm text-muted-foreground">
+                  Cotisations sociales, IR, TVA — Taux officiels Urssaf 2025
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
 
-      <div className="ticks"></div>
+        {/* Main layout */}
+        <main className="max-w-6xl mx-auto px-4 py-6">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            {/* Colonne gauche : saisie */}
+            <div className="space-y-4">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Votre situation</CardTitle>
+                  <CardDescription>
+                    Renseignez votre activité et votre chiffre d'affaires annuel
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <ActivitySelector value={activityType} onChange={setActivityType} />
+                  <Separator />
+                  <RevenueInput ca={ca} activityType={activityType} onChange={setCA} />
+                  <Separator />
+                  <TaxOptions
+                    useVersementLiberatoire={useVersementLiberatoire}
+                    hasACRE={hasACRE}
+                    onVersementLiberatoireChange={setUseVersementLiberatoire}
+                    onACREChange={setHasACRE}
+                  />
+                </CardContent>
+              </Card>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+              <Card>
+                <CardContent className="pt-4">
+                  <PurchaseManager
+                    purchases={purchases}
+                    isSubjectToTVA={isSubjectToTVA}
+                    onAdd={addPurchase}
+                    onRemove={removePurchase}
+                  />
+                </CardContent>
+              </Card>
+            </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            {/* Colonne droite : résultats */}
+            <div>
+              <Tabs defaultValue="results">
+                <TabsList className="w-full mb-4">
+                  <TabsTrigger value="results" className="flex-1 gap-2">
+                    <Calculator className="w-4 h-4" />
+                    Résultats
+                  </TabsTrigger>
+                  <TabsTrigger value="purchases" className="flex-1 gap-2">
+                    <ShoppingCart className="w-4 h-4" />
+                    Achats
+                    {purchases.length > 0 && (
+                      <span className="ml-1 rounded-full bg-primary text-primary-foreground text-xs px-1.5 py-0.5 leading-none">
+                        {purchases.length}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="info" className="flex-1 gap-2">
+                    <BookOpen className="w-4 h-4" />
+                    Infos
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="results">
+                  {result ? (
+                    <TaxSummary result={result} />
+                  ) : (
+                    <EmptyState />
+                  )}
+                </TabsContent>
+
+                <TabsContent value="purchases">
+                  <Card>
+                    <CardContent className="pt-4">
+                      <PurchaseManager
+                        purchases={purchases}
+                        isSubjectToTVA={isSubjectToTVA}
+                        onAdd={addPurchase}
+                        onRemove={removePurchase}
+                      />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="info">
+                  <InfoPanel />
+                </TabsContent>
+              </Tabs>
+            </div>
+          </div>
+        </main>
+      </div>
+    </TooltipProvider>
+  );
 }
 
-export default App
+function EmptyState() {
+  return (
+    <Card className="border-dashed">
+      <CardContent className="py-12 text-center">
+        <Calculator className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+        <h3 className="font-semibold text-lg mb-1">Entrez votre chiffre d'affaires</h3>
+        <p className="text-muted-foreground text-sm max-w-xs mx-auto">
+          Renseignez votre CA annuel et votre type d'activité pour voir apparaître vos charges fiscales détaillées.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
